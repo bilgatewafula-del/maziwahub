@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MaziwaHub Farmer Portal</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 760px; margin: 30px auto; padding: 0 12px; color: #222; }
+    h1 { color: #1b6b3a; }
+    input, button { padding: 8px 10px; margin: 4px 0; font-size: 15px; }
+    button { background: #1b6b3a; color: white; border: 0; border-radius: 4px; cursor: pointer; }
+    button:disabled { background: #aaa; cursor: not-allowed; }
+    table { border-collapse: collapse; width: 100%; margin-top: 12px; }
+    th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+    th { background: #e6f2ea; }
+    .error { color: #b00020; }
+    .box { background: #f4f9f6; padding: 10px; border-radius: 6px; margin-top: 10px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <h1>MaziwaHub Farmer Portal</h1>
+
+  <!-- Login part -->
+  <div id="loginBox">
+    <p>Login with your phone number to see your deliveries.</p>
+    <input id="phone" placeholder="Phone e.g. 0700000111"><br>
+    <input id="password" type="password" placeholder="Password"><br>
+    <button id="loginBtn">Login</button>
+  </div>
+
+  <!-- Deliveries part (hidden until login works) -->
+  <div id="portalBox" class="hidden">
+    <h2 id="welcome"></h2>
+    <div id="payment" class="box"></div>
+    <table>
+      <thead>
+        <tr><th>Date</th><th>Centre</th><th>Litres</th><th>Rate</th><th>Amount (KES)</th></tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p>
+      <button id="prevBtn">Previous</button>
+      <span id="pageInfo"></span>
+      <button id="nextBtn">Next</button>
+      <button id="logoutBtn">Logout</button>
+    </p>
+  </div>
+
+  <p id="message" class="error"></p>
+
+  <script src="portal.js"></script>
+</body>
+</html>

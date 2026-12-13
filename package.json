@@ -1,0 +1,29 @@
+{
+  "name": "maziwahub",
+  "version": "1.0.0",
+  "description": "MaziwaHub - Elgon Valley Dairy Cooperative (BIT 3120 Take-Away CAT)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "setup-db": "node scripts/setup-db.js",
+    "seed-users": "node scripts/seed-users.js",
+    "portal": "npx http-server public -p 5500",
+    "task1-original": "node task1-original/app.js",
+    "task1-token": "node task1-original/make-token.js",
+    "test": "jest --runInBand --forceExit"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^2.0.2",
+    "mysql2": "^3.11.0"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "supertest": "^7.0.0"
+  }
+}
