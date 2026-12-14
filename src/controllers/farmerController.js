@@ -60,3 +60,13 @@ exports.listFarmerDeliveries = async (req, res, next) => {
     next(err);
   }
 };
+
+// GET /api/farmers   (clerk, manager) - used by the staff page to fill the farmer list
+exports.listFarmers = async (req, res, next) => {
+  try {
+    const [rows] = await db.query('SELECT farmer_id, farmer_no, name, phone FROM farmers ORDER BY farmer_no');
+    res.status(200).json({ data: rows });
+  } catch (err) {
+    next(err);
+  }
+};

@@ -1,0 +1,1273 @@
+{
+ "info": {
+  "name": "MaziwaHub CAT",
+  "description": "All requests for Tasks 1 to 5. Run the 00 Setup folder first. To test the live site change the variable baseUrl to https://maziwahub-e3b6.onrender.com",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "item": [
+  {
+   "name": "00 Setup - run these first",
+   "item": [
+    {
+     "name": "Login clerk",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "auth": {
+       "type": "noauth"
+      },
+      "url": "{{baseUrl}}/api/auth/login",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"phone\": \"0711111111\", \"password\": \"Clerk@123\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      },
+      "description": "Saves the clerk token for the other requests. Tokens last 1 hour."
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+         "pm.collectionVariables.set('clerkToken', pm.response.json().token);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Login manager",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "auth": {
+       "type": "noauth"
+      },
+      "url": "{{baseUrl}}/api/auth/login",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"phone\": \"0722222222\", \"password\": \"Manager@123\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+         "pm.collectionVariables.set('managerToken', pm.response.json().token);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Login farmer F012",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "auth": {
+       "type": "noauth"
+      },
+      "url": "{{baseUrl}}/api/auth/login",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"phone\": \"0700000111\", \"password\": \"Farmer@123\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+         "pm.collectionVariables.set('farmerToken', pm.response.json().token);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Login farmer F047",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "auth": {
+       "type": "noauth"
+      },
+      "url": "{{baseUrl}}/api/auth/login",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"phone\": \"0700000222\", \"password\": \"Farmer@123\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+         "pm.collectionVariables.set('farmer47Token', pm.response.json().token);"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "description": "Run the whole folder (Run folder). It saves four tokens. Log in again after one hour."
+  },
+  {
+   "name": "Task 1 - old broken app (run: npm run task1-original, stop the main server first)",
+   "item": [
+    {
+     "name": "1. GET deliveries without login",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "auth": {
+       "type": "noauth"
+      },
+      "url": "{{baseUrl}}/api/deliveries",
+      "description": "Old app: anyone can see the list. Returns 200 because the route is written before requireLogin."
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "2. POST litres 20 with token",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{oldToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "url": "{{baseUrl}}/api/deliveries",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"farmerId\": 12, \"litres\": 20}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      },
+      "description": "Old app: answers Saved with 200 (should be 201)."
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "3. POST litres -5 with token (hangs)",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{oldToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "url": "{{baseUrl}}/api/deliveries",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"farmerId\": 12, \"litres\": -5}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      },
+      "description": "Old app: no else part, so the request never gets an answer. Wait 10 seconds, take the screenshot, then press Cancel."
+     }
+    }
+   ],
+   "description": "Uses the weak secret 12345 token saved in the collection variable oldToken."
+  },
+  {
+   "name": "Task 1 - fixed app",
+   "item": [
+    {
+     "name": "1. GET deliveries without login (401)",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "auth": {
+       "type": "noauth"
+      },
+      "url": "{{baseUrl}}/api/deliveries"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 401', function () { pm.response.to.have.status(401); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "2. POST litres 20 (201)",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{clerkToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "url": "{{baseUrl}}/api/deliveries",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"farmerId\": 12, \"litres\": 20}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 201', function () { pm.response.to.have.status(201); });",
+         "pm.collectionVariables.set('deliveryId', pm.response.json().deliveryId);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "3. POST litres -5 (400)",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{clerkToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "url": "{{baseUrl}}/api/deliveries",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"farmerId\": 12, \"litres\": -5}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 400', function () { pm.response.to.have.status(400); });",
+         "pm.test('Clear message', function () { pm.expect(pm.response.json().error).to.include('litres'); });"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Task 2 - reports",
+   "item": [
+    {
+     "name": "Farmer totals for a month",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{clerkToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "url": "{{baseUrl}}/api/reports/farmer-totals?month={{month}}"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+         "pm.test('Has farmers', function () { pm.expect(pm.response.json().data.length).to.be.above(0); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Deliveries per centre",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{clerkToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "url": "{{baseUrl}}/api/reports/centre-counts"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Task 3 - REST API and status codes (run in order)",
+   "item": [
+    {
+     "name": "1. Add a new farmer (201)",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{clerkToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "url": "{{baseUrl}}/api/farmers",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"farmerNo\":\"{{newFarmerNo}}\",\"name\":\"Test Farmer\",\"phone\":\"{{newPhone}}\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "var n = Date.now().toString();",
+         "pm.collectionVariables.set('newFarmerNo', 'F' + n.slice(-6));",
+         "pm.collectionVariables.set('newPhone', '07' + n.slice(-8));"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 201', function () { pm.response.to.have.status(201); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "2. Record a delivery (201)",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{clerkToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "url": "{{baseUrl}}/api/deliveries",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"farmerId\": 12, \"litres\": 20}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 201', function () { pm.response.to.have.status(201); });",
+         "pm.collectionVariables.set('deliveryId', pm.response.json().deliveryId);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "3. List one farmer's deliveries (200)",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{clerkToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "url": "{{baseUrl}}/api/farmers/12/deliveries?page=1&limit=5"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+         "pm.test('Paging info', function () { var j = pm.response.json(); pm.expect(j.page).to.eql(1); pm.expect(j.limit).to.eql(5); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "4. Correct the litres (PATCH 200)",
+     "request": {
+      "method": "PATCH",
+      "header": [],
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{clerkToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "url": "{{baseUrl}}/api/deliveries/{{deliveryId}}",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"litres\": 30}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "5. Remove the delivery (DELETE 204)",
+     "request": {
+      "method": "DELETE",
+      "header": [],
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{clerkToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "url": "{{baseUrl}}/api/deliveries/{{deliveryId}}"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 204', function () { pm.response.to.have.status(204); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Status 400: litres missing",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{clerkToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "url": "{{baseUrl}}/api/deliveries",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"farmerId\": 12}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 400', function () { pm.response.to.have.status(400); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Status 401: not logged in",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "auth": {
+       "type": "noauth"
+      },
+      "url": "{{baseUrl}}/api/deliveries"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 401', function () { pm.response.to.have.status(401); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Status 404: delivery does not exist",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{clerkToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "url": "{{baseUrl}}/api/deliveries/9999"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 404', function () { pm.response.to.have.status(404); });"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "description": "Take screenshots of the 201, 400, 401 and 404 requests for Task 3b."
+  },
+  {
+   "name": "Task 4 - login and roles (run after Task 3, it needs the new farmer)",
+   "item": [
+    {
+     "name": "Register the new farmer (201)",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "auth": {
+       "type": "noauth"
+      },
+      "url": "{{baseUrl}}/api/auth/register",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"phone\": \"{{newPhone}}\", \"password\": \"MyPass@123\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 201', function () { pm.response.to.have.status(201); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Login the new farmer (200)",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "auth": {
+       "type": "noauth"
+      },
+      "url": "{{baseUrl}}/api/auth/login",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"phone\": \"{{newPhone}}\", \"password\": \"MyPass@123\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+         "pm.test('No password sent back', function () { pm.expect(JSON.stringify(pm.response.json())).to.not.include('password'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Login with a wrong password (401)",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "auth": {
+       "type": "noauth"
+      },
+      "url": "{{baseUrl}}/api/auth/login",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"phone\": \"0700000111\", \"password\": \"wrong\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 401', function () { pm.response.to.have.status(401); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Login with SQL injection text (401)",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "auth": {
+       "type": "noauth"
+      },
+      "url": "{{baseUrl}}/api/auth/login",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"phone\": \"' OR '1'='1' -- \", \"password\": \"x\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      },
+      "description": "Safe: the placeholder treats the text as data, so it just fails."
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 401', function () { pm.response.to.have.status(401); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "F012 sees own payments (200)",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{farmerToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "url": "{{baseUrl}}/api/payments/12?month={{month}}"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "F012 tries F047's payments (403)",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{farmerToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "url": "{{baseUrl}}/api/payments/47?month={{month}}",
+      "description": "The key screenshot for Task 4c."
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 403', function () { pm.response.to.have.status(403); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Clerk sees F047's payments (200)",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{clerkToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "url": "{{baseUrl}}/api/payments/47?month={{month}}"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Farmer tries to approve payout (403)",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{farmerToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "url": "{{baseUrl}}/api/payouts/approve",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"month\": \"{{month}}\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 403', function () { pm.response.to.have.status(403); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Clerk tries to approve payout (403)",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{clerkToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "url": "{{baseUrl}}/api/payouts/approve",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"month\": \"{{month}}\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 403', function () { pm.response.to.have.status(403); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Manager approves payout (201, or 409 if done before)",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{managerToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "url": "{{baseUrl}}/api/payouts/approve",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"month\": \"{{month}}\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Approved or already approved', function () { pm.expect(pm.response.code).to.be.oneOf([201, 409]); });"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Task 5 - health and uploads",
+   "item": [
+    {
+     "name": "Health check (200)",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "auth": {
+       "type": "noauth"
+      },
+      "url": "{{baseUrl}}/health"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+         "pm.test('status is ok', function () { pm.expect(pm.response.json().status).to.eql('ok'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Upload: accepted PDF (201)",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{clerkToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "url": "{{baseUrl}}/api/centres/1/certificates",
+      "body": {
+       "mode": "formdata",
+       "formdata": [
+        {
+         "key": "certificate",
+         "type": "file",
+         "src": []
+        },
+        {
+         "key": "month",
+         "value": "2026-10",
+         "type": "text"
+        }
+       ]
+      },
+      "description": "Click Select Files and choose samples\\sample-certificate.pdf"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 201', function () { pm.response.to.have.status(201); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Upload: wrong type (400)",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{clerkToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "url": "{{baseUrl}}/api/centres/1/certificates",
+      "body": {
+       "mode": "formdata",
+       "formdata": [
+        {
+         "key": "certificate",
+         "type": "file",
+         "src": []
+        },
+        {
+         "key": "month",
+         "value": "2026-10",
+         "type": "text"
+        }
+       ]
+      },
+      "description": "Choose samples\\notes.txt"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 400', function () { pm.response.to.have.status(400); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Upload: too big (413)",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{clerkToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "url": "{{baseUrl}}/api/centres/1/certificates",
+      "body": {
+       "mode": "formdata",
+       "formdata": [
+        {
+         "key": "certificate",
+         "type": "file",
+         "src": []
+        },
+        {
+         "key": "month",
+         "value": "2026-10",
+         "type": "text"
+        }
+       ]
+      },
+      "description": "Choose the 3 MB big.pdf"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 413', function () { pm.response.to.have.status(413); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Upload: fake PDF (400)",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{clerkToken}}",
+         "type": "string"
+        }
+       ]
+      },
+      "url": "{{baseUrl}}/api/centres/1/certificates",
+      "body": {
+       "mode": "formdata",
+       "formdata": [
+        {
+         "key": "certificate",
+         "type": "file",
+         "src": []
+        },
+        {
+         "key": "month",
+         "value": "2026-10",
+         "type": "text"
+        }
+       ]
+      },
+      "description": "Choose fake.pdf (a text file renamed to .pdf)"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Status is 400', function () { pm.response.to.have.status(400); });"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "description": "In each upload request open Body, click Select Files on the certificate row, and choose the file named in the description."
+  }
+ ],
+ "variable": [
+  {
+   "key": "baseUrl",
+   "value": "http://localhost:3000"
+  },
+  {
+   "key": "month",
+   "value": "2026-10"
+  },
+  {
+   "key": "oldToken",
+   "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiaWF0IjoxNzk3MjIxMDQ1fQ.ipU8grpCIbpsOT3QLMn9BiKMR78SR-UIDmHYN6r6OnY"
+  },
+  {
+   "key": "clerkToken",
+   "value": ""
+  },
+  {
+   "key": "managerToken",
+   "value": ""
+  },
+  {
+   "key": "farmerToken",
+   "value": ""
+  },
+  {
+   "key": "farmer47Token",
+   "value": ""
+  },
+  {
+   "key": "deliveryId",
+   "value": ""
+  },
+  {
+   "key": "newFarmerNo",
+   "value": ""
+  },
+  {
+   "key": "newPhone",
+   "value": ""
+  }
+ ]
+}

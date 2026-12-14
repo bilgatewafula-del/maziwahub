@@ -4,6 +4,7 @@ const { requireLogin, requireRole, allowOwnFarmerOrStaff } = require('../middlew
 
 router.use(requireLogin);
 
+router.get('/', requireRole('clerk', 'manager'), controller.listFarmers);
 router.post('/', requireRole('clerk', 'manager'), controller.createFarmer);
 router.get('/:id/deliveries', allowOwnFarmerOrStaff('id'), controller.listFarmerDeliveries);
 

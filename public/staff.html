@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MaziwaHub Staff</title>
+<style>
+:root{--milk:#f7f9f4;--paper:#ffffff;--ink:#13211a;--muted:#56675c;--forest:#17402f;--butter:#f0c24b;--line:#d9e3da;--ok:#1f8a4c;--bad:#b3372f;--on:#ffffff;--hero:#17402f}
+[data-theme="dark"]{--milk:#0f1a14;--paper:#16251c;--ink:#eaf3ed;--muted:#9db1a4;--forest:#7fd1a0;--line:#27382d;--ok:#5cd08a;--bad:#ef7a70;--on:#0b1510;--hero:#0b2a1e}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",system-ui,Arial,sans-serif;background:var(--milk);color:var(--ink);line-height:1.5;font-size:16px}
+:focus-visible{outline:3px solid var(--butter);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header{background:var(--hero);color:#f1f7f2}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0;flex-wrap:wrap}
+.bar a{color:#cfe3d6;text-decoration:none}
+.brand{font-weight:700;font-size:1.2rem;color:#fff!important}
+.who{display:flex;align-items:center;gap:14px;font-size:.95rem}
+button,.btn{font:inherit;cursor:pointer}
+.btn{background:var(--forest);color:var(--on);border:0;border-radius:8px;padding:10px 18px;font-weight:600}
+.btn:hover{filter:brightness(1.1)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.alt{background:transparent;color:var(--forest);border:2px solid var(--forest)}
+.btn.small{padding:5px 12px;font-size:.9rem}
+.btn.danger{background:var(--bad);color:#fff}
+.out{background:transparent;border:1px solid #4d7a64;color:#f1f7f2;border-radius:999px;padding:5px 14px}
+main{padding:28px 0 60px}
+h1{font-size:1.6rem;letter-spacing:-.02em;margin-bottom:6px}
+.sub{color:var(--muted);margin-bottom:20px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:22px}
+label{display:block;font-weight:600;margin:12px 0 4px}
+input,select{width:100%;max-width:420px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--milk);color:var(--ink);font:inherit}
+#msg{margin:0 0 16px;padding:10px 14px;border-radius:8px;display:none;font-weight:600}
+#msg.ok{display:block;background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ink);border-left:5px solid var(--ok)}
+#msg.err{display:block;background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--ink);border-left:5px solid var(--bad)}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin-bottom:20px;flex-wrap:wrap}
+.tab{background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:11px 16px;font-weight:600;color:var(--muted)}
+.tab[aria-selected="true"]{color:var(--forest);border-bottom-color:var(--forest)}
+.hidden,[hidden]{display:none!important}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin-top:12px}
+th,td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;white-space:nowrap}
+th{background:color-mix(in srgb,var(--forest) 10%,transparent)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.hint{color:var(--muted);font-size:.92rem;margin-top:8px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="index.html">MaziwaHub Staff</a>
+    <div class="who">
+      <a href="portal.html">Farmer portal</a>
+      <span id="whoText" hidden></span>
+      <button class="out" id="logoutBtn" type="button" hidden>Log out</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <p id="msg" role="status" aria-live="polite"></p>
+
+  <section id="loginBox" class="card" style="max-width:480px">
+    <h1>Staff login</h1>
+    <p class="sub">For clerks and managers. Farmers use the farmer portal.</p>
+    <label for="phone">Phone number</label>
+    <input id="phone" autocomplete="username" placeholder="0711111111">
+    <label for="password">Password</label>
+    <input id="password" type="password" autocomplete="current-password">
+    <div class="row"><button class="btn" id="loginBtn" type="button">Log in</button></div>
+  </section>
+
+  <section id="app" hidden>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" data-tab="t-record" type="button">Record delivery</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="t-list" type="button">Deliveries</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="t-reports" type="button">Reports</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="t-payout" type="button">Monthly payout</button>
+    </div>
+
+    <div id="t-record" class="card">
+      <h1>Record a delivery</h1>
+      <p class="sub">Choose the farmer and the centre, then type the litres.</p>
+      <label for="farmer">Farmer</label>
+      <select id="farmer"></select>
+      <label for="centre">Collection centre</label>
+      <select id="centre"></select>
+      <label for="litres">Litres</label>
+      <input id="litres" inputmode="decimal" placeholder="e.g. 25">
+      <label for="date">Date (leave empty for today)</label>
+      <input id="date" type="date">
+      <div class="row"><button class="btn" id="saveBtn" type="button">Save delivery</button></div>
+      <p class="hint">The server checks the litres. Try 0 or a negative number to see the error message.</p>
+    </div>
+
+    <div id="t-list" class="card" hidden>
+      <h1>Deliveries</h1>
+      <p class="sub">Newest first. Correct the litres or remove a delivery entered by mistake.</p>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>No.</th><th>Date</th><th>Farmer</th><th>Centre</th><th>Litres</th><th>Amount (KES)</th><th></th></tr></thead>
+          <tbody id="listBody"></tbody>
+        </table>
+      </div>
+      <div class="row">
+        <button class="btn alt small" id="prevBtn" type="button">Previous</button>
+        <span id="pageInfo"></span>
+        <button class="btn alt small" id="nextBtn" type="button">Next</button>
+      </div>
+    </div>
+
+    <div id="t-reports" class="card" hidden>
+      <h1>Reports</h1>
+      <label for="month">Month</label>
+      <input id="month" type="month" value="2026-10">
+      <div class="row">
+        <button class="btn" id="totalsBtn" type="button">Farmer totals</button>
+        <button class="btn alt" id="countsBtn" type="button">Deliveries per centre</button>
+      </div>
+      <div class="tablewrap"><table id="reportTable"></table></div>
+    </div>
+
+    <div id="t-payout" class="card" hidden>
+      <h1>Approve the monthly payout</h1>
+      <p class="sub" id="payoutNote">Only the manager can approve a payout.</p>
+      <label for="payMonth">Month</label>
+      <input id="payMonth" placeholder="2026-10" value="2026-10">
+      <div class="row"><button class="btn" id="approveBtn" type="button">Approve payout</button></div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  var API = (location.hostname === 'localhost' && location.port !== '3000') ? 'http://localhost:3000' : '';
+  var token = null, user = null, page = 1, totalPages = 1, LIMIT = 10;
+  var $ = function (id) { return document.getElementById(id); };
+
+  var theme = null;
+  try { theme = localStorage.getItem('mh-theme'); } catch (e) {}
+  document.documentElement.setAttribute('data-theme', theme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+
+  function say(text, kind) {
+    var m = $('msg');
+    m.textContent = text || '';
+    m.className = text ? kind : '';
+  }
+
+  /* one helper for every call to the API */
+  function api(path, options) {
+    options = options || {};
+    options.headers = options.headers || {};
+    if (token) options.headers.Authorization = 'Bearer ' + token;
+    if (options.body && typeof options.body !== 'string') {
+      options.body = JSON.stringify(options.body);
+      options.headers['Content-Type'] = 'application/json';
+    }
+    return fetch(API + path, options).then(function (r) {
+      if (r.status === 204) return { ok: true, status: 204, data: {} };
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (r.status === 401 && token) logout('Your session ended. Please log in again.');
+        return { ok: r.ok, status: r.status, data: d };
+      });
+    }).catch(function () {
+      return { ok: false, status: 0, data: { error: 'Cannot reach the server. Check that it is running.' } };
+    });
+  }
+
+  function login() {
+    say('');
+    api('/api/auth/login', { method: 'POST', body: { phone: $('phone').value.trim(), password: $('password').value } }).then(function (r) {
+      if (!r.ok) return say(r.data.error || 'Login failed', 'err');
+      if (r.data.user.role !== 'clerk' && r.data.user.role !== 'manager') {
+        return say('This page is for clerks and managers. Farmers please use the farmer portal.', 'err');
+      }
+      token = r.data.token;
+      user = r.data.user;
+      $('loginBox').hidden = true;
+      $('app').hidden = false;
+      $('logoutBtn').hidden = false;
+      $('whoText').hidden = false;
+      $('whoText').textContent = user.phone + ' (' + user.role + ')';
+      var isManager = user.role === 'manager';
+      $('approveBtn').disabled = !isManager;
+      $('payoutNote').textContent = isManager ? 'Approving a month cannot be undone.' : 'Only the manager can approve a payout. You are logged in as a clerk.';
+      loadLists();
+      page = 1;
+      loadDeliveries();
+    });
+  }
+
+  function logout(message) {
+    token = null; user = null;
+    $('app').hidden = true;
+    $('loginBox').hidden = false;
+    $('logoutBtn').hidden = true;
+    $('whoText').hidden = true;
+    $('password').value = '';
+    say(message || '', message ? 'err' : '');
+  }
+
+  function fillSelect(id, rows, valueKey, labelFn) {
+    var sel = $(id);
+    sel.textContent = '';
+    rows.forEach(function (row) {
+      var o = document.createElement('option');
+      o.value = row[valueKey];
+      o.textContent = labelFn(row);
+      sel.appendChild(o);
+    });
+  }
+
+  function loadLists() {
+    api('/api/farmers').then(function (r) {
+      if (r.ok) fillSelect('farmer', r.data.data, 'farmer_id', function (f) { return f.farmer_no + ' - ' + f.name; });
+    });
+    api('/api/centres').then(function (r) {
+      if (r.ok) fillSelect('centre', r.data.data, 'centre_id', function (c) { return c.name + ' (KES ' + c.rate_per_litre + ' per litre)'; });
+    });
+  }
+
+  function saveDelivery() {
+    var body = { farmerId: Number($('farmer').value), centreId: Number($('centre').value), litres: $('litres').value };
+    if ($('date').value) body.deliveryDate = $('date').value;
+    api('/api/deliveries', { method: 'POST', body: body }).then(function (r) {
+      if (r.status === 201) {
+        say('Saved. Delivery number ' + r.data.deliveryId + '.', 'ok');
+        $('litres').value = '';
+        loadDeliveries();
+      } else {
+        say(r.data.error || 'Could not save', 'err');
+      }
+    });
+  }
+
+  function cell(tr, text) {
+    var td = document.createElement('td');
+    td.textContent = text;
+    tr.appendChild(td);
+    return td;
+  }
+
+  function loadDeliveries() {
+    api('/api/deliveries?page=' + page + '&limit=' + LIMIT).then(function (r) {
+      if (!r.ok) return say(r.data.error || 'Could not load deliveries', 'err');
+      totalPages = Math.max(r.data.totalPages, 1);
+      var body = $('listBody');
+      body.textContent = '';
+      r.data.data.forEach(function (d) {
+        var tr = document.createElement('tr');
+        cell(tr, d.delivery_id);
+        cell(tr, d.delivery_date);
+        cell(tr, d.farmer_no + ' ' + d.farmer_name);
+        cell(tr, d.centre);
+        cell(tr, d.litres);
+        cell(tr, d.amount);
+        var actions = cell(tr, '');
+        var edit = document.createElement('button');
+        edit.className = 'btn alt small';
+        edit.textContent = 'Change litres';
+        edit.addEventListener('click', function () { changeLitres(d); });
+        var del = document.createElement('button');
+        del.className = 'btn danger small';
+        del.style.marginLeft = '6px';
+        del.textContent = 'Remove';
+        del.addEventListener('click', function () { removeDelivery(d); });
+        actions.appendChild(edit);
+        actions.appendChild(del);
+        body.appendChild(tr);
+      });
+      $('pageInfo').textContent = 'Page ' + r.data.page + ' of ' + totalPages + ' (' + r.data.total + ' deliveries)';
+      $('prevBtn').disabled = page <= 1;
+      $('nextBtn').disabled = page >= totalPages;
+    });
+  }
+
+  function changeLitres(d) {
+    var value = window.prompt('New litres for delivery ' + d.delivery_id + ' (now ' + d.litres + ')', d.litres);
+    if (value === null) return;
+    api('/api/deliveries/' + d.delivery_id, { method: 'PATCH', body: { litres: value } }).then(function (r) {
+      if (r.ok) { say('Litres corrected for delivery ' + d.delivery_id + '.', 'ok'); loadDeliveries(); }
+      else say(r.data.error || 'Could not change litres', 'err');
+    });
+  }
+
+  function removeDelivery(d) {
+    if (!window.confirm('Remove delivery ' + d.delivery_id + ' (' + d.litres + ' litres for ' + d.farmer_name + ')?')) return;
+    api('/api/deliveries/' + d.delivery_id, { method: 'DELETE' }).then(function (r) {
+      if (r.ok) { say('Delivery ' + d.delivery_id + ' removed.', 'ok'); loadDeliveries(); }
+      else say(r.data.error || 'Could not remove', 'err');
+    });
+  }
+
+  function drawTable(columns, rows) {
+    var t = $('reportTable');
+    t.textContent = '';
+    var head = document.createElement('tr');
+    columns.forEach(function (c) { var th = document.createElement('th'); th.textContent = c[1]; head.appendChild(th); });
+    t.appendChild(head);
+    rows.forEach(function (row) {
+      var tr = document.createElement('tr');
+      columns.forEach(function (c) { cell(tr, row[c[0]]); });
+      t.appendChild(tr);
+    });
+    if (!rows.length) { var tr = document.createElement('tr'); cell(tr, 'No deliveries in this month.'); t.appendChild(tr); }
+  }
+
+  function farmerTotals() {
+    api('/api/reports/farmer-totals?month=' + encodeURIComponent($('month').value)).then(function (r) {
+      if (!r.ok) return say(r.data.error || 'Could not load the report', 'err');
+      say('');
+      drawTable([['farmer_no', 'Farmer no.'], ['name', 'Name'], ['total_litres', 'Total litres'], ['total_amount', 'Total amount (KES)']], r.data.data);
+    });
+  }
+
+  function centreCounts() {
+    api('/api/reports/centre-counts').then(function (r) {
+      if (!r.ok) return say(r.data.error || 'Could not load the report', 'err');
+      say('');
+      drawTable([['centre', 'Centre'], ['number_of_deliveries', 'Deliveries']], r.data.data);
+    });
+  }
+
+  function approvePayout() {
+    var month = $('payMonth').value.trim();
+    if (!window.confirm('Approve the payout for ' + month + '?')) return;
+    api('/api/payouts/approve', { method: 'POST', body: { month: month } }).then(function (r) {
+      say(r.ok ? r.data.message : (r.data.error || 'Could not approve'), r.ok ? 'ok' : 'err');
+    });
+  }
+
+  /* tabs */
+  var tabs = [].slice.call(document.querySelectorAll('.tab'));
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      say('');
+      tabs.forEach(function (t) {
+        var on = t === tab;
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        $(t.getAttribute('data-tab')).hidden = !on;
+      });
+    });
+  });
+
+  $('loginBtn').addEventListener('click', login);
+  $('password').addEventListener('keydown', function (e) { if (e.key === 'Enter') login(); });
+  $('logoutBtn').addEventListener('click', function () { logout(); });
+  $('saveBtn').addEventListener('click', saveDelivery);
+  $('prevBtn').addEventListener('click', function () { page--; loadDeliveries(); });
+  $('nextBtn').addEventListener('click', function () { page++; loadDeliveries(); });
+  $('totalsBtn').addEventListener('click', farmerTotals);
+  $('countsBtn').addEventListener('click', centreCounts);
+  $('approveBtn').addEventListener('click', approvePayout);
+})();
+</script>
+</body>
+</html>
