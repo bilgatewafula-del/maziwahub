@@ -1,1 +1,273 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MaziwaHub</title></head><body style="font-family:Arial,sans-serif;max-width:600px;margin:40px auto;padding:0 12px"><h1 style="color:#1b6b3a">MaziwaHub - Elgon Valley Dairy Cooperative</h1><p>The system is running.</p><ul><li><a href="portal.html">Farmer portal</a></li><li><a href="health">Health check</a></li></ul></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MaziwaHub | Elgon Valley Dairy Cooperative</title>
+<meta name="description" content="MaziwaHub records milk deliveries for Elgon Valley Dairy Cooperative in Bungoma County.">
+<style>
+:root{--milk:#f7f9f4;--paper:#ffffff;--ink:#13211a;--muted:#56675c;--forest:#17402f;--pasture:#2f7d4e;--butter:#f0c24b;--line:#d9e3da;--ok:#1f8a4c;--warn:#a96a12;--bad:#b3372f;--badge-text:#ffffff;--hero:#17402f}
+[data-theme="dark"]{--milk:#0f1a14;--paper:#16251c;--ink:#eaf3ed;--muted:#9db1a4;--forest:#7fd1a0;--pasture:#5cb883;--line:#27382d;--ok:#5cd08a;--warn:#e5b14d;--bad:#ef7a70;--badge-text:#0b1510;--hero:#0b2a1e}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;background:var(--milk);color:var(--ink);line-height:1.6;font-size:17px}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--butter);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+.hero{background:var(--hero);color:#f1f7f2;padding-bottom:56px}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.25rem;letter-spacing:-.01em;text-decoration:none}
+.logo svg{width:28px;height:28px}
+.links{display:flex;align-items:center;gap:22px}
+.links a{color:#cfe3d6;text-decoration:none;font-size:.95rem}
+.links a:hover{color:#fff;text-decoration:underline}
+#theme{background:transparent;border:1px solid #4d7a64;color:#f1f7f2;border-radius:999px;padding:6px 14px;cursor:pointer;font:inherit;font-size:.9rem}
+.hero-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:48px;align-items:center;padding-top:40px}
+h1{font-size:clamp(2.2rem,5.5vw,3.6rem);line-height:1.05;letter-spacing:-.03em;font-weight:700}
+.lead{margin-top:18px;color:#cfe3d6;max-width:46ch;font-size:1.1rem}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.btn{display:inline-block;padding:12px 20px;border-radius:8px;border:2px solid transparent;font:inherit;font-weight:600;text-decoration:none;cursor:pointer}
+.btn:hover{filter:brightness(1.08)}
+.btn-primary{background:var(--butter);color:#2b2100}
+.btn-ghost{border-color:#4d7a64;color:#f1f7f2;background:transparent}
+.status{background:#0f2e22;border:1px solid #2f5a47;border-radius:10px;padding:24px}
+.status h2{font-size:1rem;font-weight:600;color:#cfe3d6}
+.state{display:flex;align-items:center;gap:12px;margin:14px 0 6px;font-size:1.7rem;font-weight:700}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--butter);flex:none}
+.dot.up{background:#5cd08a;animation:pulse 2s infinite}
+.dot.down{background:#ef7a70}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(92,208,138,.6)}70%{box-shadow:0 0 0 12px rgba(92,208,138,0)}100%{box-shadow:0 0 0 0 rgba(92,208,138,0)}}
+.status p{color:#a9c4b4;font-size:.95rem}
+.status .btn{margin-top:16px;padding:9px 16px}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:48px;padding-top:28px;border-top:1px solid #2f5a47}
+.facts b{display:block;font-size:2rem;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.facts span{color:#a9c4b4;font-size:.95rem}
+.section{padding:64px 0 8px}
+.title{font-size:clamp(1.6rem,3.5vw,2.2rem);letter-spacing:-.02em;line-height:1.15;margin-bottom:10px}
+.sub{color:var(--muted);max-width:60ch}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);margin-top:40px;list-style:none;border-top:3px solid var(--forest)}
+.flow li{position:relative;padding:22px 18px 0 0}
+.flow li::before{content:"";position:absolute;top:-10px;left:0;width:17px;height:17px;border-radius:50%;background:var(--butter);border:3px solid var(--forest)}
+.flow b{display:block;font-size:1.05rem}
+.flow span{color:var(--muted);font-size:.95rem}
+.tabs{display:flex;gap:6px;margin-top:28px;border-bottom:2px solid var(--line)}
+.tab{background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:12px 18px;font:inherit;font-weight:600;color:var(--muted);cursor:pointer}
+.tab[aria-selected="true"]{color:var(--forest);border-bottom-color:var(--forest)}
+.panel{display:grid;grid-template-columns:1fr 1fr;gap:32px;padding:26px 0}
+.panel[hidden]{display:none}
+.panel h3{font-size:1rem;margin-bottom:6px}
+.panel ul{list-style:none}
+.panel li{padding:9px 0;border-bottom:1px solid var(--line)}
+.panel .no li{color:var(--muted)}
+.console{display:grid;grid-template-columns:270px 1fr;gap:22px;margin-top:28px}
+.actions{display:flex;flex-direction:column;gap:10px}
+.act{text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:12px 14px;cursor:pointer;font:inherit;color:var(--ink)}
+.act small{display:block;color:var(--muted)}
+.act:hover{border-color:var(--pasture)}
+.act[aria-pressed="true"]{border-color:var(--forest);box-shadow:inset 4px 0 0 var(--forest)}
+.out{background:var(--paper);border:1px solid var(--line);border-radius:8px;min-height:240px;padding:18px}
+.meta{display:flex;align-items:center;gap:12px;font-weight:600}
+.badge{padding:2px 12px;border-radius:999px;color:var(--badge-text);font-size:.95rem}
+.s2{background:var(--ok)}.s4{background:var(--warn)}.s5,.s0{background:var(--bad)}
+.why{margin:10px 0;color:var(--muted)}
+pre{font-family:Consolas,"Courier New",monospace;font-size:.92rem;white-space:pre-wrap;word-break:break-word}
+footer{margin-top:64px;border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);font-size:.95rem}
+footer a{color:var(--forest)}
+@media(max-width:820px){.hero-grid,.console,.panel{grid-template-columns:1fr}.flow{grid-template-columns:1fr 1fr;row-gap:30px}.facts{grid-template-columns:1fr}.links a{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="wrap">
+    <div class="bar">
+      <a class="logo" href="#top" id="top"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C16 3 6 14 6 20a10 10 0 0 0 20 0C26 14 16 3 16 3z" fill="#f0c24b"/><path d="M11 21a5 5 0 0 0 5 5" stroke="#17402f" stroke-width="2" fill="none" stroke-linecap="round"/></svg>MaziwaHub</a>
+      <div class="links">
+        <a href="#flow">How it works</a>
+        <a href="#roles">Who can do what</a>
+        <a href="#live">Try it live</a>
+        <button id="theme" type="button">Dark mode</button>
+      </div>
+    </div>
+    <div class="hero-grid">
+      <div>
+        <h1>Every litre recorded. Every farmer paid.</h1>
+        <p class="lead">MaziwaHub replaces the delivery book at Elgon Valley Dairy Cooperative in Bungoma County. Clerks record milk at the collection centre, and farmers check their own deliveries from a phone.</p>
+        <div class="cta">
+          <a class="btn btn-primary" href="portal.html">Open the farmer portal</a>
+          <a class="btn btn-ghost" href="https://github.com/bilgatewafula-del/maziwahub">Read the code</a>
+        </div>
+      </div>
+      <div class="status" aria-live="polite">
+        <h2>Server status</h2>
+        <div class="state"><span class="dot" id="dot"></span><span id="stateText">Checking...</span></div>
+        <p id="note">Free servers sleep when idle, so the first check can take up to a minute.</p>
+        <button class="btn btn-ghost" type="button" id="recheck">Check again</button>
+      </div>
+    </div>
+    <div class="facts">
+      <div><b>3,200</b><span>member farmers</span></div>
+      <div><b>6</b><span>collection centres</span></div>
+      <div><b>1</b><span>mobile money payout each month</span></div>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+  <section class="section" id="flow">
+    <h2 class="title">From the can to the payout</h2>
+    <p class="sub">Every step leaves a record, so nobody has to rely on a page in a book.</p>
+    <ol class="flow">
+      <li><b>Farmer delivers</b><span>Milk arrives at a collection centre in the morning.</span></li>
+      <li><b>Clerk records</b><span>The clerk saves the litres. Zero or negative litres are refused.</span></li>
+      <li><b>System totals</b><span>Litres and money are added up for each farmer, by month.</span></li>
+      <li><b>Manager approves</b><span>Only the manager can approve the monthly payout.</span></li>
+    </ol>
+  </section>
+
+  <section class="section" id="roles">
+    <h2 class="title">Who can do what</h2>
+    <p class="sub">Every person logs in with a phone number. The system decides what each role may see.</p>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" data-panel="p-farmer" type="button">Farmer</button>
+      <button class="tab" role="tab" aria-selected="false" data-panel="p-clerk" type="button">Clerk</button>
+      <button class="tab" role="tab" aria-selected="false" data-panel="p-manager" type="button">Manager</button>
+    </div>
+    <div class="panel" id="p-farmer">
+      <div><h3>Can</h3><ul><li>See their own deliveries, five at a time</li><li>See their own payments for the month</li><li>Log in with their phone number</li></ul></div>
+      <div class="no"><h3>Cannot</h3><ul><li>See another farmer's payments</li><li>Record or change deliveries</li><li>Approve a payout</li></ul></div>
+    </div>
+    <div class="panel" id="p-clerk" hidden>
+      <div><h3>Can</h3><ul><li>Record, correct and remove deliveries</li><li>Add new farmers</li><li>Run the farmer and centre reports</li><li>See any farmer's payments</li><li>Upload the monthly milk quality certificate</li></ul></div>
+      <div class="no"><h3>Cannot</h3><ul><li>Approve a payout</li></ul></div>
+    </div>
+    <div class="panel" id="p-manager" hidden>
+      <div><h3>Can</h3><ul><li>Do everything a clerk can do</li><li>Approve the monthly payout</li></ul></div>
+      <div class="no"><h3>Cannot</h3><ul><li>Be created through self-registration. Registration only makes farmers.</li></ul></div>
+    </div>
+  </section>
+
+  <section class="section" id="live">
+    <h2 class="title">Try it live</h2>
+    <p class="sub">These buttons call the real server and show its answer. The status code tells you what happened.</p>
+    <div class="console">
+      <div class="actions">
+        <button class="act" type="button" data-path="/health" aria-pressed="false">Check the server<small>GET /health</small></button>
+        <button class="act" type="button" data-path="/api/deliveries" aria-pressed="false">Open the delivery list without logging in<small>GET /api/deliveries</small></button>
+        <button class="act" type="button" data-path="/api/nothing-here" aria-pressed="false">Ask for a page that does not exist<small>GET /api/nothing-here</small></button>
+      </div>
+      <div class="out" id="out" aria-live="polite"><p class="why">Pick a request on the left. The server's answer appears here.</p></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Built for the BIT 3120 Web Technologies II take-away CAT at Kibabii University. Made with Node.js, Express and MySQL. <a href="https://github.com/bilgatewafula-del/maziwahub">Source code on GitHub</a>.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var API = (location.hostname === 'localhost' && location.port !== '3000') ? 'http://localhost:3000' : '';
+  var root = document.documentElement;
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* light and dark mode */
+  function setTheme(t) {
+    root.setAttribute('data-theme', t);
+    $('theme').textContent = t === 'dark' ? 'Light mode' : 'Dark mode';
+    try { localStorage.setItem('mh-theme', t); } catch (e) {}
+  }
+  var saved = null;
+  try { saved = localStorage.getItem('mh-theme'); } catch (e) {}
+  setTheme(saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+  $('theme').addEventListener('click', function () {
+    setTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  });
+
+  /* ask the server something and time the answer */
+  function call(path) {
+    var start = performance.now();
+    return fetch(API + path).then(function (r) {
+      return r.text().then(function (txt) {
+        var body = txt;
+        try { body = JSON.stringify(JSON.parse(txt), null, 2); } catch (e) {}
+        return { status: r.status, ms: Math.round(performance.now() - start), body: body || '(empty answer)' };
+      });
+    }).catch(function () {
+      return { status: 0, ms: Math.round(performance.now() - start), body: 'The server did not answer. It may be waking up. Wait a minute and try again.' };
+    });
+  }
+
+  /* server status panel */
+  function check() {
+    $('dot').className = 'dot';
+    $('stateText').textContent = 'Checking...';
+    $('note').textContent = 'Free servers sleep when idle, so the first check can take up to a minute.';
+    call('/health').then(function (r) {
+      if (r.status === 200) {
+        $('dot').className = 'dot up';
+        $('stateText').textContent = 'Online';
+        $('note').textContent = 'The server answered in ' + r.ms + ' ms.';
+      } else {
+        $('dot').className = 'dot down';
+        $('stateText').textContent = 'No answer';
+        $('note').textContent = 'The server did not answer. Press Check again in a minute.';
+      }
+    });
+  }
+  $('recheck').addEventListener('click', check);
+  check();
+
+  /* role tabs */
+  var tabs = [].slice.call(document.querySelectorAll('.tab'));
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      tabs.forEach(function (t) {
+        var on = t === tab;
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        $(t.getAttribute('data-panel')).hidden = !on;
+      });
+    });
+  });
+
+  /* try it live */
+  var meanings = {
+    200: '200 means the request worked.',
+    401: '401 means you are not logged in. The delivery list is protected, so the server refuses.',
+    404: '404 means no such page exists.'
+  };
+  function show(r) {
+    var out = $('out');
+    out.textContent = '';
+    var meta = document.createElement('div');
+    meta.className = 'meta';
+    var badge = document.createElement('span');
+    badge.className = 'badge s' + (r.status ? String(r.status).charAt(0) : '0');
+    badge.textContent = r.status || 'No answer';
+    var time = document.createElement('span');
+    time.textContent = r.ms + ' ms';
+    meta.appendChild(badge);
+    meta.appendChild(time);
+    var why = document.createElement('p');
+    why.className = 'why';
+    why.textContent = meanings[r.status] || '';
+    var pre = document.createElement('pre');
+    pre.textContent = r.body;
+    out.appendChild(meta);
+    out.appendChild(why);
+    out.appendChild(pre);
+  }
+  var acts = [].slice.call(document.querySelectorAll('.act'));
+  acts.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      acts.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+      $('out').textContent = 'Asking the server...';
+      call(btn.getAttribute('data-path')).then(show);
+    });
+  });
+})();
+</script>
+</body>
+</html>
